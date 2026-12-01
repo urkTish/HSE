@@ -98,8 +98,9 @@ test.describe("Two-step verification (D-299)", () => {
     await page.getByTestId("user-menu").click();
     await page.getByTestId("logout").click();
 
-    // Grace period over (the e2e clock runs at 2026-10-06; the database clock is real time).
-    sql(`UPDATE users SET mfa_required_since = now() - interval '60 days' WHERE email = '${USERS.faisal}'`);
+    // Grace period over. The e2e clock runs from 2026-10-06, so use a fixed date long before it
+    // (a "now() - 60 days" from the real clock stops being past the grace period from late November 2026).
+    sql(`UPDATE users SET mfa_required_since = timestamptz '2026-08-01 00:00+03' WHERE email = '${USERS.faisal}'`);
     await page.goto("/en/login");
     await page.locator("#email").fill(USERS.faisal);
     await page.locator("#password").fill(PASSWORD);
